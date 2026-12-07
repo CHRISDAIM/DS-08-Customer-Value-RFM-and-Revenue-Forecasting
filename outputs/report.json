@@ -1,0 +1,87 @@
+{
+  "source": {
+    "url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+    "sha256": "f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b",
+    "bytes": 23715478,
+    "raw_rows": 541909,
+    "clean_rows": 392692
+  },
+  "test_cohort": "2011-09-01; next 30 days",
+  "eligible": 2298,
+  "gross_actual_gbp": 727888.661,
+  "validation_mae_by_leaf_cap": {
+    "7": 240.222275497363,
+    "15": 238.33699011639635,
+    "31": 233.6082437164795
+  },
+  "selected_leaf_cap": 31,
+  "methods": {
+    "poisson_boosting": {
+      "mae_gbp": 295.4613252318275,
+      "aggregate_bias_gbp": -172035.26111858775,
+      "rmse_gbp": 1678.6687635408118,
+      "captured_revenue": {
+        "5%": 0.503313019736682,
+        "10%": 0.5722522857104927,
+        "20%": 0.6937100920163942,
+        "30%": 0.7700442678004569,
+        "50%": 0.874755886601179
+      }
+    },
+    "30d_run_rate": {
+      "mae_gbp": 293.078099978242,
+      "aggregate_bias_gbp": -91743.70575000002,
+      "rmse_gbp": 1599.3355247594882,
+      "captured_revenue": {
+        "5%": 0.5001297306924253,
+        "10%": 0.5842476230028812,
+        "20%": 0.6896828414806149,
+        "30%": 0.7650682581521902,
+        "50%": 0.870322501149664
+      }
+    },
+    "global_mean": {
+      "mae_gbp": 387.1668585776169,
+      "aggregate_bias_gbp": -250414.5689204545,
+      "rmse_gbp": 2141.1905511409645,
+      "captured_revenue": {
+        "5%": 0.03945922163499673,
+        "10%": 0.08254734991674778,
+        "20%": 0.16263119257465672,
+        "30%": 0.24100900371080244,
+        "50%": 0.49437764356106656
+      }
+    }
+  },
+  "rfm_segments": [
+    {
+      "rfm": "active_loyal",
+      "n": 332,
+      "mean_predicted": 696.29,
+      "mean_realized": 1053.42
+    },
+    {
+      "rfm": "low_engagement",
+      "n": 1219,
+      "mean_predicted": 115.19,
+      "mean_realized": 125.05
+    },
+    {
+      "rfm": "recent",
+      "n": 580,
+      "mean_predicted": 214.08,
+      "mean_realized": 289.8
+    },
+    {
+      "rfm": "repeat_at_risk",
+      "n": 167,
+      "mean_predicted": 359.87,
+      "mean_realized": 345.11
+    }
+  ],
+  "monitoring": [
+    "calendar drift and new customer's coverage",
+    "compare monthly gross revenue bias and 20% capacity capture with the run-rate baseline",
+    "pause allocation if two sequential mature cohorts underperform baseline"
+  ]
+}

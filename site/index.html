@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Value &amp; RFM Segmentation</title>
+<style>
+body{max-width:1050px;margin:2rem auto;padding:0 1rem;font:17px/1.55 system-ui;background:#eef4f5;color:#10292e}header,section{background:white;padding:1.4rem;margin:1rem 0;border-radius:.7rem}h1{font-size:2rem;line-height:1.2}h2{font-size:1.25rem}button,select{font:inherit}td,th{padding:.55rem;text-align:left;word-break:break-word;border-bottom:1px solid #dde5e6}table{border-collapse:collapse;width:100%;font-size:.93rem}code{overflow-wrap:anywhere}.quiet{color:#3d5358}.table-wrap{overflow:auto}a{color:#035452}
+</style>
+<header><small>DATA SCIENCE PORTFOLIO • VERIFIED HISTORICAL BACKTEST</small><h1>Customer Value &amp; RFM Segmentation</h1><p>Rank customers by short-horizon future value to plan account coverage and acquisition budget reviews.</p><p class="quiet">The 30-day target is observed gross sales (GBP), not lifetime profit or margin. Returns, taxes and acquisition costs are not modelled. Country is not used by the forecast. A single historical merchant cannot establish current acquisition economics.</p></header>
+<section><h2>Decision view</h2><p>Compare gross revenue capture at equal customer capacity; check portfolio-level bias and tail-sensitive RMSE alongside MAE before using a ranking.</p><label>Report section <select id="category"></select></label><p id="count" class="quiet" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th scope="col">Metric or scenario</th><th scope="col">Observed value</th></tr></thead><tbody id="metrics"></tbody></table></div></section>
+<section><h2>Data provenance</h2><p><a href="https://archive.ics.uci.edu/dataset/352/online+retail">Source page and dataset terms</a></p><p>Source SHA-256: <code id="hash"></code></p></section>
+<script id="dataset" type="application/json">{"source": {"url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip", "sha256": "f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b", "bytes": 23715478, "raw_rows": 541909, "clean_rows": 392692}, "test_cohort": "2011-09-01; next 30 days", "eligible": 2298, "gross_actual_gbp": 727888.661, "validation_mae_by_leaf_cap": {"7": 240.222275497363, "15": 238.33699011639635, "31": 233.6082437164795}, "selected_leaf_cap": 31, "methods": {"poisson_boosting": {"mae_gbp": 295.4613252318275, "aggregate_bias_gbp": -172035.26111858775, "rmse_gbp": 1678.6687635408118, "captured_revenue": {"5%": 0.503313019736682, "10%": 0.5722522857104927, "20%": 0.6937100920163942, "30%": 0.7700442678004569, "50%": 0.874755886601179}}, "30d_run_rate": {"mae_gbp": 293.078099978242, "aggregate_bias_gbp": -91743.70575000002, "rmse_gbp": 1599.3355247594882, "captured_revenue": {"5%": 0.5001297306924253, "10%": 0.5842476230028812, "20%": 0.6896828414806149, "30%": 0.7650682581521902, "50%": 0.870322501149664}}, "global_mean": {"mae_gbp": 387.1668585776169, "aggregate_bias_gbp": -250414.5689204545, "rmse_gbp": 2141.1905511409645, "captured_revenue": {"5%": 0.03945922163499673, "10%": 0.08254734991674778, "20%": 0.16263119257465672, "30%": 0.24100900371080244, "50%": 0.49437764356106656}}}, "rfm_segments": [{"rfm": "active_loyal", "n": 332, "mean_predicted": 696.29, "mean_realized": 1053.42}, {"rfm": "low_engagement", "n": 1219, "mean_predicted": 115.19, "mean_realized": 125.05}, {"rfm": "recent", "n": 580, "mean_predicted": 214.08, "mean_realized": 289.8}, {"rfm": "repeat_at_risk", "n": 167, "mean_predicted": 359.87, "mean_realized": 345.11}], "monitoring": ["calendar drift and new customer's coverage", "compare monthly gross revenue bias and 20% capacity capture with the run-rate baseline", "pause allocation if two sequential mature cohorts underperform baseline"]}</script>
+<script>
+const data=JSON.parse(document.querySelector("#dataset").textContent), select=document.querySelector("#category"), metrics=document.querySelector("#metrics");
+function fmt(x){return typeof x==="number" ? Intl.NumberFormat("en",{maximumSignificantDigits:7}).format(x) : String(x);}
+function flatten(x,path=[]){
+ if(x===null || typeof x!=="object")return [[path.join(" › "),fmt(x)]];
+ return Object.entries(x).flatMap(([k,v])=>flatten(v,[...path,Number.isInteger(Number(k))&&Array.isArray(x)?"Scenario "+(+k+1):k.replaceAll("_"," ")]));
+}
+const order=Object.keys(data).filter(x=>x!=="source").sort((a,b)=>+(b==="methods")-+(a==="methods"));
+for(const k of order){const option=document.createElement("option");option.value=k;option.textContent=k.replaceAll("_"," ");select.append(option);}
+function render(){
+ const rows=flatten(data[select.value],[select.value.replaceAll("_"," ")]);
+ metrics.replaceChildren();
+ for(const [label,value] of rows){const tr=document.createElement("tr");for(const x of [label,value]){const td=document.createElement("td");td.textContent=x;tr.append(td);}metrics.append(tr);}
+ document.querySelector("#count").textContent=rows.length+" entries";
+}
+document.querySelector("#hash").textContent=data.source.sha256;
+select.addEventListener("change",render);render();
+</script></html>
